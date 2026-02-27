@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>PetCare Pro | Manajemen Pet Shop</title>
+    <!-- <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script> -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .sidebar {
+            scrollbar-width: thin;
+        }
+    </style>
+    <script>
+        // Fungsi untuk memeriksa session
+        function checkSession() {
+            const sessionData = JSON.parse(localStorage.getItem('petcareSession') || sessionStorage.getItem('petcareSession') || '{}');
+            
+            // Jika tidak ada session atau session expired
+            if (!sessionData.isAuthenticated || (sessionData.expires && sessionData.expires <= Date.now())) {
+                // Hapus session yang expired
+                localStorage.removeItem('petcareSession');
+                sessionStorage.removeItem('petcareSession');
+                
+                // Redirect ke login
+                window.location.href = 'resources/login.html';
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Cegah kembali ke halaman login dengan history API
+        window.addEventListener('popstate', function(event) {
+            const sessionData = JSON.parse(localStorage.getItem('petcareSession') || sessionStorage.getItem('petcareSession') || '{}');
+            
+            if (!sessionData.isAuthenticated || (sessionData.expires && sessionData.expires <= Date.now())) {
+                window.location.href = 'resources/login.html';
+            } else {
+                // Jika user mencoba kembali tapi masih login, tetap di halaman ini
+                window.history.pushState(null, null, window.location.href);
+            }
+        });
+
+        // Inisialisasi state
+        window.history.pushState(null, null, window.location.href);
+
+        // Cek session saat halaman dimuat
+        if (!checkSession()) {
+            // Hentikan eksekusi lebih lanjut jika tidak valid
+            throw new Error('Unauthorized access');
+        }
+
+        // Fungsi logout
+        function logout() {
+            localStorage.removeItem('petcareSession');
+            sessionStorage.removeItem('petcareSession');
+            window.location.href = 'resources/login.html';
+        }
+
+        // Cek session secara berkala (setiap 1 menit)
+        setInterval(checkSession, 60000);
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Mobile sidebar toggle -->
+        <input type="checkbox" id="sidebar-toggle" class="peer hidden">
+        <label for="sidebar-toggle" class="fixed lg:hidden z-10 inset-0 bg-black/50 hamburger sidebar-toggle hidden"></label>
+
+        <!-- Sidebar -->
+        <div id="sidebar" class="flex flex-col w-64 duration-500 bg-white sideside border-r border-gray-200 lg:static fixed z-20 h-full -translate-x-full lg:translate-x-0 transition-transform">
+            <div class="flex items-center justify-center h-16 px-4 border-b border-gray-200">
+                <div class="flex items-center">
+                    <i class="fas fa-paw text-2xl text-indigo-600 mr-2"></i>
+                    <span class="text-xl font-semibold text-gray-800">PetCare Pro</span>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto sidebar">
+                <nav class="px-4 py-6">
+                    <div class="space-y-1">
+                        <a href="index.html" data-section="dashboard" class="bg-indigo-50 text-indigo-700 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-indigo-600 fas fa-chart-line mr-3"></i>
+                            Dashboard
+                        </a>
+                        <a href="resources/produk.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-box-open mr-3"></i>
+                            Produk
+                        </a>
+                        <a href="resources/layanan.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-spa mr-3"></i>
+                            Layanan
+                        </a>
+                        <a href="resources/transaksi.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-receipt mr-3"></i>
+                            Transaksi
+                        </a>
+                        <a href="resources/pelanggan.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-users mr-3"></i>
+                            Pelanggan
+                        </a>
+                        <a href="resources/laporan.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-chart-pie mr-3"></i>
+                            Laporan Keuanngan
+                        </a>
+                    </div>
+                </nav>
+            </div>
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <img class="h-8 w-8 rounded-full" src="https://ui-avatars.com/api/?name=Admin&background=indigo&color=fff" alt="Admin">
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-700">Admin</p>
+                        <p class="text-xs font-medium text-gray-500">petcare@example.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top navigation -->
+            <header class="bg-white shadow-sm">
+                <div class="flex items-center justify-between px-4 py-3">
+                    <div class="flex items-center">
+                        <label for="sidebar-toggle" class="lg:hidden hamburger mr-2 text-gray-600">
+                            <i class="fas fa-bars text-xl"></i>
+                        </label>
+                        <h1 class="text-lg font-semibold text-gray-800">Dashboard</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="p-2 text-gray-600 hover:text-gray-900 rounded-full hover:bg-gray-100">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                        <div class="relative">
+                            <button id="user-menu-button" class="p-2 text-gray-600 hover:text-gray-900 rounded-full hover:bg-gray-100">
+                                <i class="fas fa-cog"></i>
+                            </button>
+                            <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                                <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page content -->
+            <main class="flex-1 overflow-y-auto p-4 bg-gray-50">
+            
+                <!-- Dashboard Section -->
+                <section id="dashboard-section" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Total Produk</p>
+                                    <h3 id="total-products" class="mt-1 text-2xl font-semibold text-gray-900">4</h3>
+                                </div>
+                                <div class="py-4 px-3 rounded-lg flex justify-center bg-indigo-50 text-indigo-600">
+                                    <i class="fas fa-box-open text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Total Layanan</p>
+                                    <h3 id="total-services" class="mt-1 text-2xl font-semibold text-gray-900">4</h3>
+                                </div>
+                                <div class="py-4 px-3 rounded-lg flex justify-center bg-green-50 text-green-600">
+                                    <i class="fas fa-spa text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Transaksi Hari Ini</p>
+                                    <h3 id="today-transactions" class="mt-1 text-2xl font-semibold text-gray-900">0</h3>
+                                </div>
+                                <div class="py-4 px-3 rounded-lg flex justify-center bg-blue-50 text-blue-600">
+                                    <i class="fas fa-receipt text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">Pendapatan</p>
+                                    <h3 id="total-income" class="mt-1 text-2xl font-semibold text-gray-900">Rp850.000</h3>
+                                </div>
+                                <div class="py-4 px-3 rounded-lg flex justify-center bg-purple-50 text-purple-600">
+                                    <i class="fas fa-wallet text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="text-lg font-semibold text-gray-900">Transaksi Terakhir</h2>
+                                <a href="/transaksi" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Lihat Semua</a>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                            <th scope="col" class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
+                                            <th scope="col" class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recent-transactions" class="bg-white divide-y divide-gray-200">
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">8</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-500">2025-06-23</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-500">Rp45.000</td>
+                                    </tbody>
+                                    <tbody id="recent-transactions" class="bg-white divide-y divide-gray-200">
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">7</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-500">2025-06-22</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-500">Rp75.000</td>
+                                    </tbody>
+                                    <tbody id="recent-transactions" class="bg-white divide-y divide-gray-200">
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">6</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-500">2025-06-22</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-500">Rp120.000</td>
+                                    </tbody>
+                                    <tbody id="recent-transactions" class="bg-white divide-y divide-gray-200">
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">5</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-500">2025-06-22</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-500">Rp120.000</td>
+                                    </tbody>
+                                    <tbody id="recent-transactions" class="bg-white divide-y divide-gray-200">
+                                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">4</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-500">2025-06-21</td>
+                                        <td class="px-4 py-3 whitespace-nowrap text-center text-sm text-gray-500">Rp250.000</td>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="text-lg font-semibold text-gray-900">Produk Stok Rendah</h2>
+                                <a href="#" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Lihat Semua</a>
+                            </div>
+                            <div class="space-y-4">
+                                <div id="low-stock-products">
+                                    <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg mb-0.5">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-yellow-100 flex items-center justify-center">
+                                                <i class="fas fa-exclamation text-yellow-500"></i>
+                                            </div>
+                                            <div class="ml-3">
+                                                <p class="text-sm font-medium text-gray-900">Jas Tikus Kantor</p>
+                                                <p class="text-sm text-gray-500">Stok: 1</p>
+                                            </div>
+                                        </div>
+                                        <button class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Restok</button>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg mb-0.5">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-yellow-100 flex items-center justify-center">
+                                                <i class="fas fa-exclamation text-yellow-500"></i>
+                                            </div>
+                                            <div class="ml-3">
+                                                <p class="text-sm font-medium text-gray-900">Kandang Anjing Sedang</p>
+                                                <p class="text-sm text-gray-500">Stok: 7</p>
+                                            </div>
+                                        </div>
+                                        <button class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Restok</button>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg mb-0.5">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-yellow-100 flex items-center justify-center">
+                                                <i class="fas fa-exclamation text-yellow-500"></i>
+                                            </div>
+                                            <div class="ml-3">
+                                                <p class="text-sm font-medium text-gray-900">Makanan Kucing Premium</p>
+                                                <p class="text-sm text-gray-500">Stok: 8</p>
+                                            </div>
+                                        </div>
+                                        <button class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Restok</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="resources/js/script.js"></script>
+</body>
+</html>

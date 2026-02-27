@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>PetCare Pro | Manajemen Pet Shop</title>
+    <!-- <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script> -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .sidebar {
+            scrollbar-width: thin;
+        }
+    </style>
+    <script>
+        // Fungsi untuk memeriksa session
+        function checkSession() {
+            const sessionData = JSON.parse(localStorage.getItem('petcareSession') || sessionStorage.getItem('petcareSession') || '{}');
+            
+            // Jika tidak ada session atau session expired
+            if (!sessionData.isAuthenticated || (sessionData.expires && sessionData.expires <= Date.now())) {
+                // Hapus session yang expired
+                localStorage.removeItem('petcareSession');
+                sessionStorage.removeItem('petcareSession');
+                
+                // Redirect ke login
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Cegah kembali ke halaman login dengan history API
+        window.addEventListener('popstate', function(event) {
+            const sessionData = JSON.parse(localStorage.getItem('petcareSession') || sessionStorage.getItem('petcareSession') || '{}');
+            
+            if (!sessionData.isAuthenticated || (sessionData.expires && sessionData.expires <= Date.now())) {
+                window.location.href = 'login.html';
+            } else {
+                // Jika user mencoba kembali tapi masih login, tetap di halaman ini
+                window.history.pushState(null, null, window.location.href);
+            }
+        });
+
+        // Inisialisasi state
+        window.history.pushState(null, null, window.location.href);
+
+        // Cek session saat halaman dimuat
+        if (!checkSession()) {
+            // Hentikan eksekusi lebih lanjut jika tidak valid
+            throw new Error('Unauthorized access');
+        }
+
+        // Fungsi logout
+        function logout() {
+            localStorage.removeItem('petcareSession');
+            sessionStorage.removeItem('petcareSession');
+            window.location.href = 'login.html';
+        }
+
+        // Cek session secara berkala (setiap 1 menit)
+        setInterval(checkSession, 60000);
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Mobile sidebar toggle -->
+        <input type="checkbox" id="sidebar-toggle" class="peer hidden">
+        <label for="sidebar-toggle" class="fixed lg:hidden z-10 inset-0 bg-black/50 hamburger sidebar-toggle hidden"></label>
+
+        <!-- Sidebar -->
+        <div id="sidebar" class="flex flex-col w-64 duration-500 bg-white sideside border-r border-gray-200 lg:static fixed z-20 h-full -translate-x-full lg:translate-x-0 transition-transform">
+            <div class="flex items-center justify-center h-16 px-4 border-b border-gray-200">
+                <div class="flex items-center">
+                    <i class="fas fa-paw text-2xl text-indigo-600 mr-2"></i>
+                    <span class="text-xl font-semibold text-gray-800">PetCare Pro</span>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto sidebar">
+                <nav class="px-4 py-6">
+                    <div class="space-y-1">
+                        <a href="../index.html" data-section="dashboard" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-indigo-600 fas fa-chart-line mr-3"></i>
+                            Dashboard
+                        </a>
+                        <a href="produk.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-box-open mr-3"></i>
+                            Produk
+                        </a>
+                        <a href="layanan.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-spa mr-3"></i>
+                            Layanan
+                        </a>
+                        <a href="transaksi.html" data-section="products" class="bg-indigo-50 text-indigo-700 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-receipt mr-3"></i>
+                            Transaksi
+                        </a>
+                        <a href="pelanggan.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-users mr-3"></i>
+                            Pelanggan
+                        </a>
+                        <a href="laporan.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-chart-pie mr-3"></i>
+                            Laporan Keuanngan
+                        </a>
+                    </div>
+                </nav>
+            </div>
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <img class="h-8 w-8 rounded-full" src="https://ui-avatars.com/api/?name=Admin&background=indigo&color=fff" alt="Admin">
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-700">Admin</p>
+                        <p class="text-xs font-medium text-gray-500">petcare@example.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top navigation -->
+            <header class="bg-white shadow-sm">
+                <div class="flex items-center justify-between px-4 py-3">
+                    <div class="flex items-center">
+                        <label for="sidebar-toggle" class="lg:hidden hamburger mr-2 text-gray-600">
+                            <i class="fas fa-bars text-xl"></i>
+                        </label>
+                        <h1 class="text-lg font-semibold text-gray-800">Transaksi</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="p-2 text-gray-600 hover:text-gray-900 rounded-full hover:bg-gray-100">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                        <div class="relative">
+                            <button id="user-menu-button" class="p-2 text-gray-600 hover:text-gray-900 rounded-full hover:bg-gray-100">
+                                <i class="fas fa-cog"></i>
+                            </button>
+                            <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                                <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page content -->
+            <main class="flex-1 overflow-y-auto p-4 bg-gray-50">
+            
+                <!-- Transactions Section -->
+                <section id="transactions-section" class="space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <h2 class="text-2xl font-bold text-gray-900">Riwayat Transaksi</h2>
+                        <div class="flex gap-3 w-full sm:w-auto">
+                            <div class="relative flex-1 sm:w-64">
+                                <input type="text" placeholder="Cari transaksi..." class="w-full pl-10 bg-white pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                            </div>
+                            <button class="flex items-center justify-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                <i class="fas fa-filter mr-2"></i> Filter
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                        <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
+                                        <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Pelanggan</th>
+                                        <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis</th>
+                                        <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                                        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-table" class="bg-white divide-y divide-gray-200">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">8</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">2025-06-23</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Irfan Nugraha</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                            bg-blue-100 text-blue-800">
+                                            Produk
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Rp45.000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-indigo-600 hover:text-indigo-900">Detail</button>
+                                    </td>
+                                </tbody>
+                                <tbody id="transactions-table" class="bg-white divide-y divide-gray-200">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">7</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">2025-06-22</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Ahmad</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                            bg-blue-100 text-blue-800">
+                                            Produk
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Rp75.000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-indigo-600 hover:text-indigo-900">Detail</button>
+                                    </td>
+                                </tbody>
+                                <tbody id="transactions-table" class="bg-white divide-y divide-gray-200">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">6</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">2025-06-22</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Irfan Nugraha</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                            bg-green-100 text-green-800">
+                                            Layanan
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Rp120.000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-indigo-600 hover:text-indigo-900">Detail</button>
+                                    </td>
+                                </tbody>
+                                <tbody id="transactions-table" class="bg-white divide-y divide-gray-200">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">5</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">2025-06-22</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Irfan Nugraha</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                            bg-green-100 text-green-800">
+                                            Layanan
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Rp120.000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-indigo-600 hover:text-indigo-900">Detail</button>
+                                    </td>
+                                </tbody>
+                                <tbody id="transactions-table" class="bg-white divide-y divide-gray-200">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">4</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">2025-06-21</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Irfan Nugraha</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                            bg-blue-100 text-blue-800">
+                                            Produk
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Rp250.000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-indigo-600 hover:text-indigo-900">Detail</button>
+                                    </td>
+                                </tbody>
+                                <tbody id="transactions-table" class="bg-white divide-y divide-gray-200">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">3</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">2025-06-18</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Jack .D Kiper</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                            bg-blue-100 text-blue-800">
+                                            Produk
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Rp45.000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-indigo-600 hover:text-indigo-900">Detail</button>
+                                    </td>
+                                </tbody>
+                                <tbody id="transactions-table" class="bg-white divide-y divide-gray-200">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">2</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">2025-06-18</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Irfan Nugraha</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                            bg-green-100 text-green-800">
+                                            Layanan
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Rp120.000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-indigo-600 hover:text-indigo-900">Detail</button>
+                                    </td>
+                                </tbody>
+                                <tbody id="transactions-table" class="bg-white divide-y divide-gray-200">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">1</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">2025-06-18</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Irfan Nugraha</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                            bg-blue-100 text-blue-800">
+                                            Produk
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">Rp75.000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-indigo-600 hover:text-indigo-900">Detail</button>
+                                    </td>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="sticky bottom-0 sm:bottom-6 sm:right-6">
+                        <div class="flex sm:place-content-end gap-4">
+                            <div class="flex gap-3 w-full sm:w-auto">
+                                <button id="buy-product-btn" class="flex items-center justify-center px-4 text-lg py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+                                    <i class="fas fa-box-open mr-2"></i> Beli Produk
+                                </button>
+                                <button id="buy-layanan-btn" class="flex items-center justify-center px-4 text-lg py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2">
+                                    <i class="fas fa-spa mr-2"></i> Sewa Layanan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Transaksi Produk Modal -->
+                    <div id="transaksi-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+                        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                                <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+                            </div>
+                            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                            <div class="inline-block align-bottom bg-white z-50 relative rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                                <form id="transaksi-form" action="https://petcare.my.id/transaksi/store" method="POST">
+                                <input type="hidden" name="_token" value="C0qUMBNVzLlDQa6Sh7VjrCIbo6Kmzr6kpGUuuWH4" autocomplete="off">            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                                    <div class="sm:flex sm:items-start">
+                                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="transaksi-modal-title">Beli Produk</h3>
+                                            <div class="mt-4 space-y-4">
+                                                <div>
+                                                    <label for="transaksi-name-input" class="block text-sm font-medium text-gray-700">Pilih Pelanggan</label>
+                                                    <select name="pelanggan" id="transaksi-name-input" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                                                        <option value="Irfan Nugraha">Irfan Nugraha</option>
+                                                        <option value="Jack .D Kiper">Jack .D Kiper</option>
+                                                        <option value="Ahmad">Ahmad</option>
+                                                    </select>
+                                                </div>
+                                                <div class="grid grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label for="transaksi-product-input" class="block text-sm font-medium text-gray-700">Pilih Produk</label>
+                                                        <select name="product_id" id="transaksi-product-input" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                                                            <option value="1" data-description="Makanan kucing usia 1-7 tahun" data-price="75000">Makanan Kucing Premium</option>
+                                                            <option value="2" data-description="Ukuran 60x45x50 cm" data-price="250000">Kandang Anjing Sedang</option>
+                                                            <option value="3" data-description="Mengurangi rontok dan memperindah bulu" data-price="45000">Vitamin Bulu Kucing</option>
+                                                            <option value="4" data-description="Jas tikus kantor terbuat dari 100% penderitaan rakyat" data-price="7000000000000">Jas Tikus Kantor</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label for="transaksi-harga" class="block text-sm font-medium text-gray-700">Harga</label>
+                                                        <span id="transaksi-harga" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">Rp 75.000</span>
+                                                        <input type="hidden" name="total" id="harga-input" value="75000">
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <label for="product-description-input-edit" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                                                    <span id="product-description-input-edit" class="mt-1 text-left block w-full min-h-24 border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">Makanan kucing usia 1-7 tahun</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                                    <button type="submit" id="save-transaksi-btn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
+                                        Beli
+                                    </button>
+                                    <button type="button" id="cancel-transaksi-btn" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                                        Batal
+                                    </button>
+                                </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Transaksi Layanan Modal -->
+                    <div id="transaksi-layanan-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+                        <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                                <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+                            </div>
+                            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                            <div class="inline-block align-bottom bg-white z-50 relative rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                                <form id="transaksi-layanan-form" action="https://petcare.my.id/transaksi/service" method="POST">
+                                <input type="hidden" name="_token" value="C0qUMBNVzLlDQa6Sh7VjrCIbo6Kmzr6kpGUuuWH4" autocomplete="off">            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                                    <div class="sm:flex sm:items-start">
+                                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                                            <h3 class="text-lg leading-6 font-medium text-gray-900" id="transaksi-layanan-modal-title">Sewa Layanan</h3>
+                                            <div class="mt-4 space-y-4">
+                                                <div>
+                                                    <label for="transaksi-layanan-name-input" class="block text-sm font-medium text-gray-700">Pilih Pelanggan</label>
+                                                    <select name="pelanggan" id="transaksi-layanan-name-input" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                                                        <option value="Irfan Nugraha">Irfan Nugraha</option>
+                                                        <option value="Jack .D Kiper">Jack .D Kiper</option>
+                                                        <option value="Ahmad">Ahmad</option>
+                                                    </select>
+                                                </div>
+                                                <div class="grid grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label for="transaksi-layanan-input" class="block text-sm font-medium text-gray-700">Pilih Layanan</label>
+                                                        <select id="transaksi-layanan-input" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                                                            <option value="1" data-deskripsi="Termasuk mandi, potong kuku, bersihkan telinga" data-prices="120000">Grooming Kucing</option>
+                                                            <option value="2" data-deskripsi="Vaksin rabies dan feline distemper" data-prices="150000">Vaksinasi Dasar</option>
+                                                            <option value="3" data-deskripsi="Termasuk makan 2x sehari" data-prices="80000">Penitipan Harian</option>
+                                                            <option value="4" data-deskripsi="Termasuk mandi, potong kuku, bersihkan telinga" data-prices="150000">Grooming Anjing</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label for="transaksi-layanan-harga" class="block text-sm font-medium text-gray-700">Harga</label>
+                                                        <span id="transaksi-layanan-harga" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">Rp 120.000</span>
+                                                        <input type="hidden" name="total" id="harga-input-layanan" value="120000">
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <label for="transaksi-deskripsi-input-layanan" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                                                    <span id="transaksi-deskripsi-input-layanan" class="mt-1 text-left block w-full min-h-24 border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">Termasuk mandi, potong kuku, bersihkan telinga</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                                    <button type="submit" id="save-transaksi-layanan-btn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
+                                        Beli
+                                    </button>
+                                    <button type="button" id="cancel-transaksi-layanan-btn" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                                        Batal
+                                    </button>
+                                </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <script>
+                        document.getElementById('buy-product-btn').addEventListener('click', () => showModal('transaksi'));
+                        document.getElementById('cancel-transaksi-btn').addEventListener('click', () => hideModal('transaksi'));
+
+                        document.getElementById('buy-layanan-btn').addEventListener('click', () => showModal('transaksi-layanan'));
+                        document.getElementById('cancel-transaksi-layanan-btn').addEventListener('click', () => hideModal('transaksi-layanan'));
+
+                        document.addEventListener("DOMContentLoaded", function () {
+                            const productSelect = document.getElementById("transaksi-product-input");
+                            const priceDisplay = document.getElementById("transaksi-harga");
+                            const priceInput = document.getElementById("harga-input");
+                            const descriptionDisplay = document.getElementById("product-description-input-edit"); // Pastikan ID cocok
+
+                            productSelect.addEventListener("change", function () {
+                                const selectedOption = productSelect.options[productSelect.selectedIndex];
+                                const price = selectedOption.getAttribute("data-price");
+                                const description = selectedOption.getAttribute("data-description");
+
+                                priceDisplay.textContent = price ? "Rp " + parseInt(price, 10).toLocaleString('id-ID') : "-";
+                                priceInput.value = price ? price : 0; // Memastikan harga diperbarui ke input hidden
+                                descriptionDisplay.textContent = description ? description : "Deskripsi tidak tersedia"; // Update deskripsi
+                            });
+                        });
+
+                        document.addEventListener("DOMContentLoaded", function () {
+                            const productSelect = document.getElementById("transaksi-layanan-input");
+                            const priceDisplay = document.getElementById("transaksi-layanan-harga");
+                            const priceInput = document.getElementById("harga-input-layanan");
+                            const descriptionDisplay = document.getElementById("transaksi-deskripsi-input-layanan"); // Pastikan ID cocok
+
+                            productSelect.addEventListener("change", function () {
+                                const selectedOption = productSelect.options[productSelect.selectedIndex];
+                                const price = selectedOption.getAttribute("data-prices");
+                                const description = selectedOption.getAttribute("data-deskripsi");
+
+                                priceDisplay.textContent = price ? "Rp " + parseInt(price, 10).toLocaleString('id-ID') : "-";
+                                priceInput.value = price ? price : 0; // Memastikan harga diperbarui ke input hidden
+                                descriptionDisplay.textContent = description ? description : "Deskripsi tidak tersedia"; // Update deskripsi
+                            });
+                        });
+                    </script>
+                    
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

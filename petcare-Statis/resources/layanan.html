@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>PetCare Pro | Manajemen Pet Shop</title>
+    <!-- <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script> -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .sidebar {
+            scrollbar-width: thin;
+        }
+    </style>
+    <script>
+        // Fungsi untuk memeriksa session
+        function checkSession() {
+            const sessionData = JSON.parse(localStorage.getItem('petcareSession') || sessionStorage.getItem('petcareSession') || '{}');
+            
+            // Jika tidak ada session atau session expired
+            if (!sessionData.isAuthenticated || (sessionData.expires && sessionData.expires <= Date.now())) {
+                // Hapus session yang expired
+                localStorage.removeItem('petcareSession');
+                sessionStorage.removeItem('petcareSession');
+                
+                // Redirect ke login
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Cegah kembali ke halaman login dengan history API
+        window.addEventListener('popstate', function(event) {
+            const sessionData = JSON.parse(localStorage.getItem('petcareSession') || sessionStorage.getItem('petcareSession') || '{}');
+            
+            if (!sessionData.isAuthenticated || (sessionData.expires && sessionData.expires <= Date.now())) {
+                window.location.href = 'login.html';
+            } else {
+                // Jika user mencoba kembali tapi masih login, tetap di halaman ini
+                window.history.pushState(null, null, window.location.href);
+            }
+        });
+
+        // Inisialisasi state
+        window.history.pushState(null, null, window.location.href);
+
+        // Cek session saat halaman dimuat
+        if (!checkSession()) {
+            // Hentikan eksekusi lebih lanjut jika tidak valid
+            throw new Error('Unauthorized access');
+        }
+
+        // Fungsi logout
+        function logout() {
+            localStorage.removeItem('petcareSession');
+            sessionStorage.removeItem('petcareSession');
+            window.location.href = 'login.html';
+        }
+
+        // Cek session secara berkala (setiap 1 menit)
+        setInterval(checkSession, 60000);
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Mobile sidebar toggle -->
+        <input type="checkbox" id="sidebar-toggle" class="peer hidden">
+        <label for="sidebar-toggle" class="fixed lg:hidden z-10 inset-0 bg-black/50 hamburger sidebar-toggle hidden"></label>
+
+        <!-- Sidebar -->
+        <div id="sidebar" class="flex flex-col w-64 duration-500 bg-white sideside border-r border-gray-200 lg:static fixed z-20 h-full -translate-x-full lg:translate-x-0 transition-transform">
+            <div class="flex items-center justify-center h-16 px-4 border-b border-gray-200">
+                <div class="flex items-center">
+                    <i class="fas fa-paw text-2xl text-indigo-600 mr-2"></i>
+                    <span class="text-xl font-semibold text-gray-800">PetCare Pro</span>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto sidebar">
+                <nav class="px-4 py-6">
+                    <div class="space-y-1">
+                        <a href="../index.html" data-section="dashboard" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-indigo-600 fas fa-chart-line mr-3"></i>
+                            Dashboard
+                        </a>
+                        <a href="produk.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-box-open mr-3"></i>
+                            Produk
+                        </a>
+                        <a href="layanan.html" data-section="products" class="bg-indigo-50 text-indigo-700 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-spa mr-3"></i>
+                            Layanan
+                        </a>
+                        <a href="transaksi.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-receipt mr-3"></i>
+                            Transaksi
+                        </a>
+                        <a href="pelanggan.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-users mr-3"></i>
+                            Pelanggan
+                        </a>
+                        <a href="laporan.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-chart-pie mr-3"></i>
+                            Laporan Keuanngan
+                        </a>
+                    </div>
+                </nav>
+            </div>
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <img class="h-8 w-8 rounded-full" src="https://ui-avatars.com/api/?name=Admin&background=indigo&color=fff" alt="Admin">
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-700">Admin</p>
+                        <p class="text-xs font-medium text-gray-500">petcare@example.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top navigation -->
+            <header class="bg-white shadow-sm">
+                <div class="flex items-center justify-between px-4 py-3">
+                    <div class="flex items-center">
+                        <label for="sidebar-toggle" class="lg:hidden hamburger mr-2 text-gray-600">
+                            <i class="fas fa-bars text-xl"></i>
+                        </label>
+                        <h1 class="text-lg font-semibold text-gray-800">Layanan</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="p-2 text-gray-600 hover:text-gray-900 rounded-full hover:bg-gray-100">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                        <div class="relative">
+                            <button id="user-menu-button" class="p-2 text-gray-600 hover:text-gray-900 rounded-full hover:bg-gray-100">
+                                <i class="fas fa-cog"></i>
+                            </button>
+                            <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                                <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page content -->
+            <main class="flex-1 overflow-y-auto p-4 bg-gray-50">
+            
+                <!-- Services Section -->
+                <section id="services-section" class="space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <h2 class="text-2xl font-bold text-gray-900">Manajemen Layanan</h2>
+                        <div class="flex gap-3 w-full sm:w-auto">
+                            <div class="relative flex-1 sm:w-64">
+                                <input type="text" placeholder="Cari layanan..." class="w-full pl-10 pr-4 bg-white py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                            </div>
+                            <button id="add-service-btn" class="flex items-center justify-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                <i class="fas fa-plus mr-2"></i> Tambah
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Layanan</th>
+                                        <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Durasi</th>
+                                        <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Harga</th>
+                                        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="services-table" class="bg-white divide-y divide-gray-200">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+                                                <i class="fas fa-spa text-green-500"></i>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900" required>Grooming Kucing</div>
+                                                <div class="text-sm text-gray-500">Termasuk mandi, potong kuku, bersihkan t...</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div id="durasi" class="text-sm duration-layanan text-gray-900" required data-durasi="120"></div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div class="text-sm text-gray-900" required>Rp120.000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-indigo-600 hover:text-indigo-900 mr-3 edit-service" data-id="1">Edit</button>
+                                        <form action="https://petcare.my.id/layanans/1" method="POST"  onsubmit="return confirm('Apakah Anda yakin ingin menghapus layanan ini?')">
+                                            <input type="hidden" name="_token" value="9n5SliMxMXwp3gahVDQX20shEeHh0Qmtxm3FwMxP" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="text-red-600 hover:text-red-900">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tbody>
+                                <tbody id="services-table" class="bg-white divide-y divide-gray-200">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+                                                <i class="fas fa-spa text-green-500"></i>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900" required>Vaksinasi Dasar</div>
+                                                <div class="text-sm text-gray-500">Vaksin rabies dan feline distemper</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div id="durasi" class="text-sm duration-layanan text-gray-900" required data-durasi="30"></div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div class="text-sm text-gray-900" required>Rp150.000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-indigo-600 hover:text-indigo-900 mr-3 edit-service" data-id="2">Edit</button>
+                                        <form action="https://petcare.my.id/layanans/2" method="POST"  onsubmit="return confirm('Apakah Anda yakin ingin menghapus layanan ini?')">
+                                            <input type="hidden" name="_token" value="9n5SliMxMXwp3gahVDQX20shEeHh0Qmtxm3FwMxP" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="text-red-600 hover:text-red-900">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tbody>
+                                <tbody id="services-table" class="bg-white divide-y divide-gray-200">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+                                                <i class="fas fa-spa text-green-500"></i>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900" required>Penitipan Harian</div>
+                                                <div class="text-sm text-gray-500">Termasuk makan 2x sehari</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div id="durasi" class="text-sm duration-layanan text-gray-900" required data-durasi="1440"></div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div class="text-sm text-gray-900" required>Rp80.000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-indigo-600 hover:text-indigo-900 mr-3 edit-service" data-id="3">Edit</button>
+                                        <form action="https://petcare.my.id/layanans/3" method="POST"  onsubmit="return confirm('Apakah Anda yakin ingin menghapus layanan ini?')">
+                                            <input type="hidden" name="_token" value="9n5SliMxMXwp3gahVDQX20shEeHh0Qmtxm3FwMxP" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="text-red-600 hover:text-red-900">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tbody>
+                                <tbody id="services-table" class="bg-white divide-y divide-gray-200">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+                                                <i class="fas fa-spa text-green-500"></i>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900" required>Grooming Anjing</div>
+                                                <div class="text-sm text-gray-500">Termasuk mandi, potong kuku, bersihkan t...</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div id="durasi" class="text-sm duration-layanan text-gray-900" required data-durasi="120"></div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <div class="text-sm text-gray-900" required>Rp150.000</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <button class="text-indigo-600 hover:text-indigo-900 mr-3 edit-service" data-id="4">Edit</button>
+                                        <form action="https://petcare.my.id/layanans/4" method="POST"  onsubmit="return confirm('Apakah Anda yakin ingin menghapus layanan ini?')">
+                                            <input type="hidden" name="_token" value="9n5SliMxMXwp3gahVDQX20shEeHh0Qmtxm3FwMxP" autocomplete="off">                                <input type="hidden" name="_method" value="DELETE">                                <button type="submit" class="text-red-600 hover:text-red-900">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+    
+                <div id="layanan-modal-update" class="fixed inset-0 z-50 hidden overflow-y-auto">
+                    <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                            <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+                        </div>
+                        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                        <div class="inline-block align-bottom bg-white z-50 relative rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                            <form id="layanan-form-update" action="https://petcare.my.id/layanans/__PRODUCT_ID__" method="POST">
+                            <input type="hidden" name="_token" value="9n5SliMxMXwp3gahVDQX20shEeHh0Qmtxm3FwMxP" autocomplete="off">            <input type="hidden" name="_method" value="PUT">                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                                <div class="sm:flex sm:items-start">
+                                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                                        <input type="hidden" id="layanan-id-input-edit" name="id">
+                                        <h3 class="text-lg leading-6 font-medium text-gray-900" id="layanan-modal-title-update">Update Layanan Baru</h3>
+                                        <div class="mt-4 space-y-4">
+                                            <div>
+                                                <label for="layanan-name-input-edit" class="block text-sm font-medium text-gray-700">Nama Layanan</label>
+                                                <input type="text" name="name" id="layanan-name-input-edit" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" autocomplete="off" required>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-4">
+                                                <div>
+                                                    <label for="layanan-duration-input-edit" class="block text-sm font-medium text-gray-700">Durasi</label>
+                                                    <input type="number" name="durasi" id="layanan-duration-input-edit" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required placeholder="Masukkan dalam menit" min="1">
+                                                </div>
+                                                <div>
+                                                    <label for="layanan-price-input-edit" class="block text-sm font-medium text-gray-700">Harga</label>
+                                                    <div class="mt-1 relative rounded-md shadow-sm">
+                                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                            <span class="text-gray-500 sm:text-sm">Rp</span>
+                                                        </div>
+                                                        <input type="number" name="harga" id="layanan-price-input-edit"  class="focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 pr-12 sm:text-sm border-gray-300 rounded-md py-2 px-3" placeholder="0.00" required>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label for="layanan-description-input-edit" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                                                <textarea name="deskripsi" id="layanan-description-input-edit" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                                    <button id="layanan-form-edit" type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
+                                        Update
+                                    </button>
+                                    <button type="button" id="cancel-layanan-btn-edit" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                                        Batal
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="service-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+                    <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                            <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+                        </div>
+                        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                        <div class="inline-block align-bottom bg-white z-50 relative rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                            <form id="layanan-form" action="https://petcare.my.id/layanans" method="POST">
+                            <input type="hidden" name="_token" value="9n5SliMxMXwp3gahVDQX20shEeHh0Qmtxm3FwMxP" autocomplete="off">            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                                <div class="sm:flex sm:items-start">
+                                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                                        <h3 class="text-lg leading-6 font-medium text-gray-900" id="service-modal-title">Tambah Layanan Baru</h3>
+                                        <div class="mt-4 space-y-4">
+                                            <div>
+                                                <label for="service-name-input" class="block text-sm font-medium text-gray-700">Nama Layanan</label>
+                                                <input type="text" name="name" id="service-name-input" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" autocomplete="off" required>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-4">
+                                                <div>
+                                                    <label for="service-duration-input" class="block text-sm font-medium text-gray-700">Durasi</label>
+                                                    <input type="number" name="durasi" id="service-duration-input" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required placeholder="Masukkan dalam menit" min="1">
+                                                </div>
+                                                <div>
+                                                    <label for="service-price-input" class="block text-sm font-medium text-gray-700">Harga</label>
+                                                    <div class="mt-1 relative rounded-md shadow-sm">
+                                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                            <span class="text-gray-500 sm:text-sm">Rp</span>
+                                                        </div>
+                                                        <input type="number" name="harga" id="service-price-input" required autocomplete="off" class="focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 pr-12 sm:text-sm border-gray-300 rounded-md py-2 px-3" placeholder="0.00">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label for="service-description-input" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                                                <textarea id="service-description-input" name="deskripsi" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                                <button type="submit" id="save-service-btn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
+                                    Tambah
+                                </button>
+                                <button type="button" id="cancel-service-btn" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                                    Batal
+                                </button>
+                            </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    document.getElementById('add-service-btn').addEventListener('click', () => showModal('service'));
+                    document.getElementById('cancel-service-btn').addEventListener('click', () => hideModal('service'));
+
+                    document.querySelectorAll('.edit-service').forEach(button => {
+                        button.addEventListener('click', function () {
+                            let layananId = this.getAttribute('data-id'); // Ambil ID produk
+
+                            fetch(`/layanan/${layananId}`) // Ambil data produk dari server berdasarkan ID
+                                .then(response => response.json())
+                                .then(data => {
+                                    document.getElementById('layanan-id-input-edit').value = data.id; // Isi ID produk
+                                    document.getElementById('layanan-form-update').setAttribute('action', `/layanans/${data.id}`); // Update action form
+
+                                    document.getElementById('layanan-name-input-edit').value = data.name;
+                                    document.getElementById('layanan-duration-input-edit').value = data.durasi;
+                                    document.getElementById('layanan-price-input-edit').value = data.harga;
+                                    document.getElementById('layanan-description-input-edit').value = data.deskripsi;
+
+                                    document.getElementById('layanan-modal-update').classList.remove('hidden');
+                                })
+                                .catch(error => console.error('Error:', error));
+                        });
+                    });
+
+                    document.getElementById('layanan-form-edit').addEventListener('submit', function (e) {
+                        e.preventDefault();
+
+                        let layananId = document.getElementById('layanan-id-input-edit').value;
+                        let formData = new FormData(this);
+
+                        fetch(`/layanans/${layananId}`, {
+                            method: 'PUT',
+                            headers: {
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            },
+                            body: formData
+                        })
+                        .catch(error => console.error('Error:', error));
+                    });
+
+
+                    document.getElementById('cancel-layanan-btn-edit').addEventListener('click', function () {
+                        let edit = document.getElementById('layanan-modal-update');
+                        edit.classList.add('hidden'); // Toggle class hidden
+                    })
+                </script>
+    
+                <script>
+                    function formatDurasi(durasi) {
+                        if (durasi < 60) {
+                            return durasi + ' menit';
+                        } else if (durasi === 60) {
+                            return '1 jam';
+                        } else {
+                            return Math.floor(durasi / 60) + ' jam' + (durasi % 60 ? ' ' + (durasi % 60) + ' menit' : '');
+                        }
+                    }
+
+                    function updateDurasi() {
+                        // Ambil semua elemen dengan class "duration-layanan"
+                        document.querySelectorAll('.duration-layanan').forEach(element => {
+                            let durasi = parseInt(element.getAttribute('data-durasi')); // Ambil nilai dari atribut data-durasi
+                            element.textContent = formatDurasi(durasi); // Set teks elemen dengan format yang sudah diubah
+                        });
+                    }
+
+                    // Jalankan fungsi setelah halaman selesai dimuat
+                    document.addEventListener('DOMContentLoaded', updateDurasi);
+                </script>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

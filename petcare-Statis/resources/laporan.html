@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>PetCare Pro | Manajemen Pet Shop</title>
+    <!-- <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script> -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .sidebar {
+            scrollbar-width: thin;
+        }
+    </style>
+    <script>
+        // Fungsi untuk memeriksa session
+        function checkSession() {
+            const sessionData = JSON.parse(localStorage.getItem('petcareSession') || sessionStorage.getItem('petcareSession') || '{}');
+            
+            // Jika tidak ada session atau session expired
+            if (!sessionData.isAuthenticated || (sessionData.expires && sessionData.expires <= Date.now())) {
+                // Hapus session yang expired
+                localStorage.removeItem('petcareSession');
+                sessionStorage.removeItem('petcareSession');
+                
+                // Redirect ke login
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Cegah kembali ke halaman login dengan history API
+        window.addEventListener('popstate', function(event) {
+            const sessionData = JSON.parse(localStorage.getItem('petcareSession') || sessionStorage.getItem('petcareSession') || '{}');
+            
+            if (!sessionData.isAuthenticated || (sessionData.expires && sessionData.expires <= Date.now())) {
+                window.location.href = 'login.html';
+            } else {
+                // Jika user mencoba kembali tapi masih login, tetap di halaman ini
+                window.history.pushState(null, null, window.location.href);
+            }
+        });
+
+        // Inisialisasi state
+        window.history.pushState(null, null, window.location.href);
+
+        // Cek session saat halaman dimuat
+        if (!checkSession()) {
+            // Hentikan eksekusi lebih lanjut jika tidak valid
+            throw new Error('Unauthorized access');
+        }
+
+        // Fungsi logout
+        function logout() {
+            localStorage.removeItem('petcareSession');
+            sessionStorage.removeItem('petcareSession');
+            window.location.href = 'login.html';
+        }
+
+        // Cek session secara berkala (setiap 1 menit)
+        setInterval(checkSession, 60000);
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Mobile sidebar toggle -->
+        <input type="checkbox" id="sidebar-toggle" class="peer hidden">
+        <label for="sidebar-toggle" class="fixed lg:hidden z-10 inset-0 bg-black/50 hamburger sidebar-toggle hidden"></label>
+
+        <!-- Sidebar -->
+        <div id="sidebar" class="flex flex-col w-64 duration-500 bg-white sideside border-r border-gray-200 lg:static fixed z-20 h-full -translate-x-full lg:translate-x-0 transition-transform">
+            <div class="flex items-center justify-center h-16 px-4 border-b border-gray-200">
+                <div class="flex items-center">
+                    <i class="fas fa-paw text-2xl text-indigo-600 mr-2"></i>
+                    <span class="text-xl font-semibold text-gray-800">PetCare Pro</span>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto sidebar">
+                <nav class="px-4 py-6">
+                    <div class="space-y-1">
+                        <a href="../index.html" data-section="dashboard" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-indigo-600 fas fa-chart-line mr-3"></i>
+                            Dashboard
+                        </a>
+                        <a href="produk.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-box-open mr-3"></i>
+                            Produk
+                        </a>
+                        <a href="layanan.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-spa mr-3"></i>
+                            Layanan
+                        </a>
+                        <a href="transaksi.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-receipt mr-3"></i>
+                            Transaksi
+                        </a>
+                        <a href="pelanggan.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-users mr-3"></i>
+                            Pelanggan
+                        </a>
+                        <a href="laporan.html" data-section="products" class="bg-indigo-50 text-indigo-700 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-chart-pie mr-3"></i>
+                            Laporan Keuanngan
+                        </a>
+                    </div>
+                </nav>
+            </div>
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <img class="h-8 w-8 rounded-full" src="https://ui-avatars.com/api/?name=Admin&background=indigo&color=fff" alt="Admin">
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-700">Admin</p>
+                        <p class="text-xs font-medium text-gray-500">petcare@example.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top navigation -->
+            <header class="bg-white shadow-sm">
+                <div class="flex items-center justify-between px-4 py-3">
+                    <div class="flex items-center">
+                        <label for="sidebar-toggle" class="lg:hidden hamburger mr-2 text-gray-600">
+                            <i class="fas fa-bars text-xl"></i>
+                        </label>
+                        <h1 class="text-lg font-semibold text-gray-800">Laporan Keuangan</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="p-2 text-gray-600 hover:text-gray-900 rounded-full hover:bg-gray-100">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                        <div class="relative">
+                            <button id="user-menu-button" class="p-2 text-gray-600 hover:text-gray-900 rounded-full hover:bg-gray-100">
+                                <i class="fas fa-cog"></i>
+                            </button>
+                            <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                                <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page content -->
+            <main class="flex-1 overflow-y-auto p-4 bg-gray-50">
+            
+                <div class="max-w-5xl mx-auto bg-white shadow-sm rounded-xl p-6">
+                    <!-- Header -->
+                    <div class="flex justify-between">
+                        <h2 class="text-2xl font-semibold text-gray-800">Laporan Keuangan</h2>
+                        <h2 class="text-2xl font-semibold text-gray-800">01/06/2025 - 30/06/2025</h2>
+                    </div>
+
+                    <!-- Ringkasan Keuangan -->
+                    <div class="mt-6 grid grid-cols-3 gap-4 text-white">
+                        <div class="bg-green-500 p-4 rounded-lg">
+                            <p class="text-sm">Total Pendapatan</p>
+                            <h3 class="text-xl font-bold">Rp 850.000</h3>
+                        </div>
+                        <div class="bg-blue-500 p-4 rounded-lg">
+                            <p class="text-sm">Total Pelanggan</p>
+                            <h3 class="text-xl font-bold">3 Orang</h3>
+                        </div>
+                        <div class="bg-yellow-500 p-4 rounded-lg">
+                            <p class="text-sm">Transaksi Bulan Ini</p>
+                            <h3 class="text-xl font-bold">Rp 850.000</h3>
+                        </div>
+                    </div>
+
+                    <!-- Produk & Layanan Paling Laris -->
+
+                    <!-- Tabel Transaksi -->
+                    <div class="mt-6">
+                        <h3 class="font-semibold text-gray-700">Detail Transaksi</h3>
+                        <div class="mt-3 overflow-x-auto">
+                            <table class="w-full border-collapse bg-white divide-y divide-gray-200">
+                                <thead>
+                                    <tr class="bg-gray-200 text-sm text-gray-700">
+                                        <th class="p-3 text-left">Tanggal</th>
+                                        <th class="p-3 text-left">Pelanggan</th>
+                                        <th class="p-3 text-left">Produk/Layanan</th>
+                                        <th class="p-3 text-left">Jumlah</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-base">
+                                    <tr class="border-b">
+                                        <td class="p-3">2025-06-23</td>
+                                        <td class="p-3">Irfan Nugraha</td>
+                                        <td class="p-3">Produk</td>
+                                        <td class="p-3 text-green-500">Rp 45.000</td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="p-3">2025-06-22</td>
+                                        <td class="p-3">Ahmad</td>
+                                        <td class="p-3">Produk</td>
+                                        <td class="p-3 text-green-500">Rp 75.000</td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="p-3">2025-06-22</td>
+                                        <td class="p-3">Irfan Nugraha</td>
+                                        <td class="p-3">Layanan</td>
+                                        <td class="p-3 text-green-500">Rp 120.000</td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="p-3">2025-06-22</td>
+                                        <td class="p-3">Irfan Nugraha</td>
+                                        <td class="p-3">Layanan</td>
+                                        <td class="p-3 text-green-500">Rp 120.000</td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="p-3">2025-06-21</td>
+                                        <td class="p-3">Irfan Nugraha</td>
+                                        <td class="p-3">Produk</td>
+                                        <td class="p-3 text-green-500">Rp 250.000</td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="p-3">2025-06-18</td>
+                                        <td class="p-3">Jack .D Kiper</td>
+                                        <td class="p-3">Produk</td>
+                                        <td class="p-3 text-green-500">Rp 45.000</td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="p-3">2025-06-18</td>
+                                        <td class="p-3">Irfan Nugraha</td>
+                                        <td class="p-3">Layanan</td>
+                                        <td class="p-3 text-green-500">Rp 120.000</td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="p-3">2025-06-18</td>
+                                        <td class="p-3">Irfan Nugraha</td>
+                                        <td class="p-3">Produk</td>
+                                        <td class="p-3 text-green-500">Rp 75.000</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>PetCare Pro | Manajemen Pet Shop</title>
+    <!-- <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script> -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .sidebar {
+            scrollbar-width: thin;
+        }
+    </style>
+    <script>
+        // Fungsi untuk memeriksa session
+        function checkSession() {
+            const sessionData = JSON.parse(localStorage.getItem('petcareSession') || sessionStorage.getItem('petcareSession') || '{}');
+            
+            // Jika tidak ada session atau session expired
+            if (!sessionData.isAuthenticated || (sessionData.expires && sessionData.expires <= Date.now())) {
+                // Hapus session yang expired
+                localStorage.removeItem('petcareSession');
+                sessionStorage.removeItem('petcareSession');
+                
+                // Redirect ke login
+                window.location.href = 'login.html';
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Cegah kembali ke halaman login dengan history API
+        window.addEventListener('popstate', function(event) {
+            const sessionData = JSON.parse(localStorage.getItem('petcareSession') || sessionStorage.getItem('petcareSession') || '{}');
+            
+            if (!sessionData.isAuthenticated || (sessionData.expires && sessionData.expires <= Date.now())) {
+                window.location.href = 'login.html';
+            } else {
+                // Jika user mencoba kembali tapi masih login, tetap di halaman ini
+                window.history.pushState(null, null, window.location.href);
+            }
+        });
+
+        // Inisialisasi state
+        window.history.pushState(null, null, window.location.href);
+
+        // Cek session saat halaman dimuat
+        if (!checkSession()) {
+            // Hentikan eksekusi lebih lanjut jika tidak valid
+            throw new Error('Unauthorized access');
+        }
+
+        // Fungsi logout
+        function logout() {
+            localStorage.removeItem('petcareSession');
+            sessionStorage.removeItem('petcareSession');
+            window.location.href = 'login.html';
+        }
+
+        // Cek session secara berkala (setiap 1 menit)
+        setInterval(checkSession, 60000);
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Mobile sidebar toggle -->
+        <input type="checkbox" id="sidebar-toggle" class="peer hidden">
+        <label for="sidebar-toggle" class="fixed lg:hidden z-10 inset-0 bg-black/50 hamburger sidebar-toggle hidden"></label>
+
+        <!-- Sidebar -->
+        <div id="sidebar" class="flex flex-col w-64 duration-500 bg-white sideside border-r border-gray-200 lg:static fixed z-20 h-full -translate-x-full lg:translate-x-0 transition-transform">
+            <div class="flex items-center justify-center h-16 px-4 border-b border-gray-200">
+                <div class="flex items-center">
+                    <i class="fas fa-paw text-2xl text-indigo-600 mr-2"></i>
+                    <span class="text-xl font-semibold text-gray-800">PetCare Pro</span>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto sidebar">
+                <nav class="px-4 py-6">
+                    <div class="space-y-1">
+                        <a href="../index.html" data-section="dashboard" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-indigo-600 fas fa-chart-line mr-3"></i>
+                            Dashboard
+                        </a>
+                        <a href="produk.html" data-section="products" class="bg-indigo-50 text-indigo-700 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-box-open mr-3"></i>
+                            Produk
+                        </a>
+                        <a href="layanan.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-spa mr-3"></i>
+                            Layanan
+                        </a>
+                        <a href="transaksi.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-receipt mr-3"></i>
+                            Transaksi
+                        </a>
+                        <a href="pelanggan.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-users mr-3"></i>
+                            Pelanggan
+                        </a>
+                        <a href="laporan.html" data-section="products" class="text-gray-700 hover:bg-gray-100 hover:text-gray-900 flex items-center hamburger px-3 py-2 text-sm font-medium rounded-lg group">
+                            <i class="text-gray-500 group-hover:text-gray-700 fas fa-chart-pie mr-3"></i>
+                            Laporan Keuanngan
+                        </a>
+                    </div>
+                </nav>
+            </div>
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <img class="h-8 w-8 rounded-full" src="https://ui-avatars.com/api/?name=Admin&background=indigo&color=fff" alt="Admin">
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-700">Admin</p>
+                        <p class="text-xs font-medium text-gray-500">petcare@example.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top navigation -->
+            <header class="bg-white shadow-sm">
+                <div class="flex items-center justify-between px-4 py-3">
+                    <div class="flex items-center">
+                        <label for="sidebar-toggle" class="lg:hidden hamburger mr-2 text-gray-600">
+                            <i class="fas fa-bars text-xl"></i>
+                        </label>
+                        <h1 class="text-lg font-semibold text-gray-800">Produk</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="p-2 text-gray-600 hover:text-gray-900 rounded-full hover:bg-gray-100">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                        <div class="relative">
+                            <button id="user-menu-button" class="p-2 text-gray-600 hover:text-gray-900 rounded-full hover:bg-gray-100">
+                                <i class="fas fa-cog"></i>
+                            </button>
+                            <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                                <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page content -->
+            <main class="flex-1 overflow-y-auto p-4 bg-gray-50">
+            
+                <!-- Products Section -->
+                <section id="products-section" class="space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <h2 class="text-2xl font-bold text-gray-900">Manajemen Produk</h2>
+                    <div class="flex gap-3 w-full sm:w-auto">
+                        <div class="relative flex-1 sm:w-64">
+                            <input type="text" placeholder="Cari produk..." class="w-full pl-10 bg-white pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                        <button id="add-product-btn" class="flex items-center justify-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                            <i class="fas fa-plus mr-2"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produk</th>
+                                    <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori</th>
+                                    <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Stok</th>
+                                    <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Harga</th>
+                                    <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table" class="bg-white divide-y divide-gray-200">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                                            <i class="fas fa-box text-indigo-500"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <div class="text-sm font-medium text-gray-900">Makanan Kucing Premium</div>
+                                            <div class="text-sm text-gray-500">Makanan kucing usia 1-7 tahun</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                                        bg-green-100 text-green-800">
+                                        
+                                        Makanan
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <div class="text-sm text-gray-900">8</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <div class="text-sm text-gray-900">Rp75.000</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <button class="text-indigo-600 hover:text-indigo-900 mr-3 edit-product" data-id="1">Edit</button>
+                                    <form action="https://petcare.my.id/products/1" method="POST"  onsubmit="return confirm('Apakah Anda yakin ingin menghapus produk ini?')">
+                                        <input type="hidden" name="_token" value="9n5SliMxMXwp3gahVDQX20shEeHh0Qmtxm3FwMxP" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-red-600 hover:text-red-900">Hapus</button>
+                                    </form>
+                                </td>
+                            </tbody>
+                            <tbody id="products-table" class="bg-white divide-y divide-gray-200">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                                            <i class="fas fa-box text-indigo-500"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <div class="text-sm font-medium text-gray-900">Kandang Anjing Sedang</div>
+                                            <div class="text-sm text-gray-500">Ukuran 60x45x50 cm</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                                        bg-blue-100 text-blue-800">
+                                        
+                                        Aksesoris
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <div class="text-sm text-gray-900">7</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <div class="text-sm text-gray-900">Rp250.000</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <button class="text-indigo-600 hover:text-indigo-900 mr-3 edit-product" data-id="2">Edit</button>
+                                    <form action="https://petcare.my.id/products/2" method="POST"  onsubmit="return confirm('Apakah Anda yakin ingin menghapus produk ini?')">
+                                        <input type="hidden" name="_token" value="9n5SliMxMXwp3gahVDQX20shEeHh0Qmtxm3FwMxP" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-red-600 hover:text-red-900">Hapus</button>
+                                    </form>
+                                </td>
+                            </tbody>
+                            <tbody id="products-table" class="bg-white divide-y divide-gray-200">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                                            <i class="fas fa-box text-indigo-500"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <div class="text-sm font-medium text-gray-900">Vitamin Bulu Kucing</div>
+                                            <div class="text-sm text-gray-500">Mengurangi rontok dan memperindah bulu</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                                        bg-purple-100 text-purple-800">
+                                        
+                                        Vitamin
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <div class="text-sm text-gray-900">13</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <div class="text-sm text-gray-900">Rp45.000</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <button class="text-indigo-600 hover:text-indigo-900 mr-3 edit-product" data-id="3">Edit</button>
+                                    <form action="https://petcare.my.id/products/3" method="POST"  onsubmit="return confirm('Apakah Anda yakin ingin menghapus produk ini?')">
+                                        <input type="hidden" name="_token" value="9n5SliMxMXwp3gahVDQX20shEeHh0Qmtxm3FwMxP" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-red-600 hover:text-red-900">Hapus</button>
+                                    </form>
+                                </td>
+                            </tbody>
+                            <tbody id="products-table" class="bg-white divide-y divide-gray-200">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-10 w-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                                            <i class="fas fa-box text-indigo-500"></i>
+                                        </div>
+                                        <div class="ml-4">
+                                            <div class="text-sm font-medium text-gray-900">Jas Tikus Kantor</div>
+                                            <div class="text-sm text-gray-500">Jas tikus kantor terbuat dari 100% pende...</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                                        bg-gray-100 text-gray-800">
+                                        
+                                        Lainnya
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <div class="text-sm text-gray-900">1</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <div class="text-sm text-gray-900">Rp7.000.000.000.000</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <button class="text-indigo-600 hover:text-indigo-900 mr-3 edit-product" data-id="4">Edit</button>
+                                    <form action="https://petcare.my.id/products/4" method="POST"  onsubmit="return confirm('Apakah Anda yakin ingin menghapus produk ini?')">
+                                        <input type="hidden" name="_token" value="9n5SliMxMXwp3gahVDQX20shEeHh0Qmtxm3FwMxP" autocomplete="off">                            <input type="hidden" name="_method" value="DELETE">                            <button type="submit" class="text-red-600 hover:text-red-900">Hapus</button>
+                                    </form>
+                                </td>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="product-modal-update" class="fixed inset-0 z-50 hidden overflow-y-auto">
+                    <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                            <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+                        </div>
+                        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                        <div class="inline-block align-bottom bg-white z-50 relative rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                            <form id="product-form-update" action="https://petcare.my.id/products/__PRODUCT_ID__" method="POST">
+                            <input type="hidden" name="_token" value="9n5SliMxMXwp3gahVDQX20shEeHh0Qmtxm3FwMxP" autocomplete="off">            <input type="hidden" name="_method" value="PUT">                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                                <div class="sm:flex sm:items-start">
+                                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                                        <input type="hidden" id="product-id-input-edit" name="id">
+                                        <h3 class="text-lg leading-6 font-medium text-gray-900" id="product-modal-title-update">Update Produk Baru</h3>
+                                            <div class="mt-4 space-y-4">
+                                                <div>
+                                                    <label for="product-name-input-edit" class="block text-sm font-medium text-gray-700">Nama Produk</label>
+                                                    <input type="text" name="name" id="product-name-input-edit" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" autocomplete="off" required>
+                                                </div>
+                                                <div class="grid grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label for="product-category-input-edit"  class="block text-sm font-medium text-gray-700">Kategori</label>
+                                                        <select name="kategori" id="product-category-input-edit" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                                                            <option value="Makanan">Makanan</option>
+                                                            <option value="Aksesoris">Aksesoris</option>
+                                                            <option value="Vitamin">Vitamin</option>
+                                                            <option value="Lainnya">Lainnya</option>
+                                                        </select>
+                                                    </div>
+                                                    <div>
+                                                        <label for="product-stock-input-edit" class="block text-sm font-medium text-gray-700">Stok</label>
+                                                        <input type="number" name="stok" id="product-stock-input-edit" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <label for="product-price-input-edit" class="block text-sm font-medium text-gray-700">Harga</label>
+                                                    <div class="mt-1 relative rounded-md shadow-sm">
+                                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                            <span class="text-gray-500 sm:text-sm">Rp</span>
+                                                        </div>
+                                                        <input type="number" name="harga" id="product-price-input-edit"  class="focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 pr-12 sm:text-sm border-gray-300 rounded-md py-2 px-3" placeholder="0.00" required>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <label for="product-description-input-edit" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                                                    <textarea name="deskripsi" id="product-description-input-edit" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"></textarea>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                                    <button id="product-form-edit" type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
+                                        Update
+                                    </button>
+                                    <button type="button" id="cancel-product-btn-edit" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                                        Batal
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="product-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+                    <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                            <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+                        </div>
+                        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                        <div class="inline-block align-bottom bg-white z-50 relative rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                            <form id="product-form" action="https://petcare.my.id/products" method="POST">
+                            <input type="hidden" name="_token" value="9n5SliMxMXwp3gahVDQX20shEeHh0Qmtxm3FwMxP" autocomplete="off">                
+                            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                                <div class="sm:flex sm:items-start">
+                                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                                        <h3 class="text-lg leading-6 font-medium text-gray-900" id="product-modal-title">Tambah Produk Baru</h3>
+                                        <div class="mt-4 space-y-4">
+                                            <div>
+                                                <label for="product-name-input" class="block text-sm font-medium text-gray-700">Nama Produk</label>
+                                                <input type="text" name="name" id="product-name-input" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" autocomplete="off" required>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-4">
+                                                <div>
+                                                    <label for="product-category-input"  class="block text-sm font-medium text-gray-700">Kategori</label>
+                                                    <select name="kategori" id="product-category-input" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                                                        <option value="Makanan">Makanan</option>
+                                                        <option value="Aksesoris">Aksesoris</option>
+                                                        <option value="Vitamin">Vitamin</option>
+                                                        <option value="Lainnya">Lainnya</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label for="product-stock-input" class="block text-sm font-medium text-gray-700">Stok</label>
+                                                    <input type="number" name="stok" id="product-stock-input" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" required>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label for="product-price-input" class="block text-sm font-medium text-gray-700">Harga</label>
+                                                <div class="mt-1 relative rounded-md shadow-sm">
+                                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                        <span class="text-gray-500 sm:text-sm">Rp</span>
+                                                    </div>
+                                                    <input type="number" name="harga" id="product-price-input"  class="focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 pr-12 sm:text-sm border-gray-300 rounded-md py-2 px-3" autocomplete="off" placeholder="0.00" required>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label for="product-description-input" class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                                                <textarea name="deskripsi" id="product-description-input" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                                <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
+                                    Tambah
+                                </button>
+                                <button type="button" id="cancel-product-btn" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                                    Batal
+                                </button>
+                            </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    document.getElementById('add-product-btn').addEventListener('click', () => showModal('product'));
+                    document.getElementById('cancel-product-btn').addEventListener('click', () => hideModal('product'));
+
+                    document.querySelectorAll('.edit-product').forEach(button => {
+                        button.addEventListener('click', function () {
+                            let productId = this.getAttribute('data-id'); // Ambil ID produk
+
+                            fetch(`/produk/${productId}`) // Ambil data produk dari server berdasarkan ID
+                                .then(response => response.json())
+                                .then(data => {
+                                    document.getElementById('product-id-input-edit').value = data.id; // Isi ID produk
+                                    document.getElementById('product-form-update').setAttribute('action', `/products/${data.id}`); // Update action form
+
+                                    document.getElementById('product-name-input-edit').value = data.name;
+                                    document.getElementById('product-category-input-edit').value = data.kategori;
+                                    document.getElementById('product-stock-input-edit').value = data.stok;
+                                    document.getElementById('product-price-input-edit').value = data.harga;
+                                    document.getElementById('product-description-input-edit').value = data.deskripsi;
+
+                                    document.getElementById('product-modal-update').classList.remove('hidden');
+                                })
+                                .catch(error => console.error('Error:', error));
+                        });
+                    });
+
+                    document.getElementById('product-form-edit').addEventListener('submit', function (e) {
+                        e.preventDefault();
+
+                        let productId = document.getElementById('product-id-input-edit').value;
+                        let formData = new FormData(this);
+
+                        fetch(`/products/${productId}`, {
+                            method: 'PUT',
+                            headers: {
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            },
+                            body: formData
+                        })
+                        .catch(error => console.error('Error:', error));
+                    });
+
+
+                    document.getElementById('cancel-product-btn-edit').addEventListener('click', function () {
+                        let edit = document.getElementById('product-modal-update');
+                        edit.classList.add('hidden'); // Toggle class hidden
+                    })
+                </script>
+
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
